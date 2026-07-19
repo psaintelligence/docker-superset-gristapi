@@ -1,7 +1,7 @@
 
 # https://github.com/apache/superset
 # https://hub.docker.com/r/apache/superset/tags
-ARG apache_superset_tag=6.0.0
+ARG apache_superset_tag=6.1.0
 
 # Apache Superset
 FROM docker.io/apache/superset:${apache_superset_tag}
@@ -12,7 +12,7 @@ ARG shillelagh_tag=1.4.3
 
 # https://github.com/qleroy/shillelagh-gristapi
 # https://pypi.org/project/shillelagh-gristapi/#history
-ARG shillelagh_gristapi_tag=0.1.7
+ARG shillelagh_gristapi_tag=0.2.1
 
 # OCI Labels
 LABEL org.opencontainers.image.title="Docker Superset Shillelagh GristAPI"
