@@ -19,8 +19,9 @@ configuration, and behavior intact.
 - **Shillelagh `[all]`** - providing the DBAPI 2.0 interface and SQLAlchemy dialect 
   that lets Superset treat external data sources (APIs, CSVs, Google Sheets, ...) as 
   queryable tables.
-- **Grist API adapter** - registering a Grist API backend with Shillelagh so Superset 
-  can run SQL against Grist documents.
+- **Grist API adapter** - a Grist API backend with Shillelagh so Superset can run 
+  SQL against Grist documents.  This is the main enabling component that makes the 
+  whole Grist-to-Superset connectivity possible.
 - **Pinned upstream versions** - each image tag is built from specific pinned
   versions of `apache/superset`, `shillelagh`, and `shillelagh-gristapi` for
   reproducibility. See the build arguments below.
