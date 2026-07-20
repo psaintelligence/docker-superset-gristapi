@@ -14,13 +14,13 @@ This image extends the official `apache/superset` image without forking it - it
 installs two Python packages on top and otherwise leaves the upstream entrypoint,
 configuration, and behavior intact.
 
-- **Superset, unmodified** - built directly from `apache/superset` (default
-  `6.1.0`); all upstream features, CLI commands, and config options work as-is.
-- **Shillelagh `[all]`** - bundled at version `1.4.3`, providing the DBAPI 2.0
-  interface and SQLAlchemy dialect that lets Superset treat external data sources
-  (APIs, CSVs, Google Sheets, ...) as queryable tables.
-- **Grist API adapter** - bundled at version `0.2.1`, registering a Grest API
-  backend with Shillelagh so Superset can run SQL against Grist documents.
+- **Superset, unmodified** - built directly from `apache/superset`; all upstream 
+  features, CLI commands, and config options work as-is.
+- **Shillelagh `[all]`** - providing the DBAPI 2.0 interface and SQLAlchemy dialect 
+  that lets Superset treat external data sources (APIs, CSVs, Google Sheets, ...) as 
+  queryable tables.
+- **Grist API adapter** - registering a Grist API backend with Shillelagh so Superset 
+  can run SQL against Grist documents.
 - **Pinned upstream versions** - each image tag is built from specific pinned
   versions of `apache/superset`, `shillelagh`, and `shillelagh-gristapi` for
   reproducibility. See the build arguments below.
@@ -149,24 +149,6 @@ docker build -t superset-shillelagh-gristapi:local \
 
 docker run --rm -p 8088:8088 superset-shillelagh-gristapi:local
 ```
-
-### Build arguments
-
-| Argument                  | Default | Source                                                                                          |
-| ------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
-| `apache_superset_tag`     | `6.1.0` | [`apache/superset` on Docker Hub](https://hub.docker.com/r/apache/superset/tags)               |
-| `shillelagh_tag`          | `1.4.3` | [`shillelagh` on PyPI](https://pypi.org/project/shillelagh/#history)                            |
-| `shillelagh_gristapi_tag` | `0.2.1` | [`shillelagh-gristapi` on PyPI](https://pypi.org/project/shillelagh-gristapi/#history)          |
-
-See the [`Dockerfile`](./Dockerfile) for the full build definition.
-
-## CI / security
-
-Each push to `dev` publishes a `dev-<sha>` tagged image; each `v*` tag publishes
-both the version tag and `latest`. Every build is scanned with Trivy
-(`HIGH,CRITICAL`, `ignore-unfixed`), a SARIF report is uploaded to the GitHub
-Security tab, and a CycloneDX SBOM is attached as a build artifact. `v*` tags are
-gated on Trivy `CRITICAL` findings - a critical vulnerability blocks the publish.
 
 ## Credits
 
