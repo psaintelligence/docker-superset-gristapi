@@ -25,7 +25,7 @@ jobs:
       id-token: write
       attestations: write
     with:
-      image_name: superset-shillelagh-gristapi
+      image_name: superset-gristapi
       require_tests: true
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}

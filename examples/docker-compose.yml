@@ -1,6 +1,6 @@
 services:
   superset:
-    image: ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest  # or psaintelligence/superset-shillelagh-gristapi:latest
+    image: ghcr.io/psaintelligence/superset-gristapi:latest  # or psaintelligence/superset-gristapi:latest
     ports:
       - "8088:8088"
     environment:

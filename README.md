@@ -1,7 +1,7 @@
-# Docker Superset Shillelagh GristAPI
+# Docker Superset GristAPI
 
-[![Container Build & Publish](https://github.com/psaintelligence/docker-superset-shillelagh-gristapi/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/psaintelligence/docker-superset-shillelagh-gristapi/actions/workflows/docker-publish.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://github.com/psaintelligence/docker-superset-shillelagh-gristapi/blob/main/LICENSE)
+[![Container Build & Publish](https://github.com/psaintelligence/docker-superset-gristapi/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/psaintelligence/docker-superset-gristapi/actions/workflows/docker-publish.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://github.com/psaintelligence/docker-superset-gristapi/blob/main/LICENSE)
 
 Maintained by **[PSA Intelligence](https://github.com/psaintelligence)**.
 
@@ -16,13 +16,13 @@ A Docker image extending [**Apache Superset**](https://github.com/apache/superse
 
 ## Quick Start
 
-**GitHub Container Registry (Primary):** `ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest`
-**Docker Hub (Secondary Mirror):** `psaintelligence/superset-shillelagh-gristapi:latest`
+**GitHub Container Registry (Primary):** `ghcr.io/psaintelligence/superset-gristapi:latest`
+**Docker Hub (Secondary Mirror):** `psaintelligence/superset-gristapi:latest`
 
 | Registry | Package Page | Pull Command |
 | --- | --- | --- |
-| **GitHub Container Registry (Primary)** | https://github.com/psaintelligence/docker-superset-shillelagh-gristapi/pkgs/container/superset-shillelagh-gristapi | `docker pull ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest` |
-| **Docker Hub (Secondary)** | https://hub.docker.com/r/psaintelligence/superset-shillelagh-gristapi | `docker pull psaintelligence/superset-shillelagh-gristapi:latest` |
+| **GitHub Container Registry (Primary)** | https://github.com/psaintelligence/docker-superset-gristapi/pkgs/container/superset-gristapi | `docker pull ghcr.io/psaintelligence/superset-gristapi:latest` |
+| **Docker Hub (Secondary)** | https://hub.docker.com/r/psaintelligence/superset-gristapi | `docker pull psaintelligence/superset-gristapi:latest` |
 
 > **`SUPERSET_SECRET_KEY` is required.** Generate a strong stable key once (`openssl rand -base64 42`) and store it in your secret manager â€” Superset refuses to start with the default key.
 
@@ -32,7 +32,7 @@ docker run -d \
   -p 8088:8088 \
   -e "SUPERSET_SECRET_KEY=$(openssl rand -base64 42)" \
   --restart unless-stopped \
-  ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest
+  ghcr.io/psaintelligence/superset-gristapi:latest
 ```
 
 ### Initialize the Metadata Database
@@ -59,7 +59,7 @@ See [`examples/docker-compose.yml`](examples/docker-compose.yml):
 ```yaml
 services:
   superset:
-    image: ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest
+    image: ghcr.io/psaintelligence/superset-gristapi:latest
     ports:
       - "8088:8088"
     environment:
@@ -87,16 +87,16 @@ All `v*` release images are scanned with Trivy, signed with keyless Sigstore Cos
 
 ```bash
 # Verify GitHub SLSA build provenance (GHCR)
-gh attestation verify oci://ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest \
+gh attestation verify oci://ghcr.io/psaintelligence/superset-gristapi:latest \
   --owner psaintelligence
 
 # Verify GitHub CycloneDX SBOM attestation (GHCR)
-gh attestation verify oci://ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest \
+gh attestation verify oci://ghcr.io/psaintelligence/superset-gristapi:latest \
   --owner psaintelligence \
   --predicate-type https://cyclonedx.org/bom
 
 # Verify Sigstore Cosign keyless signature (GHCR or Docker Hub)
-cosign verify ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest \
+cosign verify ghcr.io/psaintelligence/superset-gristapi:latest \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp '^https://github\.com/psaintelligence/github-workflows-public/\.github/workflows/container-publish\.yml@'
 ```
@@ -112,7 +112,7 @@ Only `shillelagh-gristapi` is pinned in [`requirements.txt`](requirements.txt) â
 | `BUILD_DATE` | `unknown` | OCI `org.opencontainers.image.created` label |
 
 ```bash
-docker build -t ghcr.io/psaintelligence/superset-shillelagh-gristapi:local .
+docker build -t ghcr.io/psaintelligence/superset-gristapi:local .
 
 # Run container smoke tests
 ./tests/run.sh

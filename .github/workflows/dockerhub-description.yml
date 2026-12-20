@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: read
     with:
-      dockerhub_repository: psaintelligence/superset-shillelagh-gristapi
+      dockerhub_repository: psaintelligence/superset-gristapi
       short_description: "Apache Superset extended with shillelagh-gristapi for querying Grist documents via SQL"
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}

@@ -28,13 +28,13 @@ ARG COMMIT_REF="unknown"
 ARG COMMIT_HASH="unknown"
 ARG BUILD_DATE="unknown"
 
-LABEL org.opencontainers.image.title="Docker Superset Shillelagh GristAPI" \
+LABEL org.opencontainers.image.title="Docker Superset GristAPI" \
       org.opencontainers.image.description="Apache Superset extended with shillelagh-gristapi to query Grist documents as SQL tables" \
       org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.com>" \
       org.opencontainers.image.vendor="PSA Intelligence" \
-      org.opencontainers.image.source="https://github.com/psaintelligence/docker-superset-shillelagh-gristapi" \
-      org.opencontainers.image.url="https://github.com/psaintelligence/docker-superset-shillelagh-gristapi" \
-      org.opencontainers.image.documentation="https://github.com/psaintelligence/docker-superset-shillelagh-gristapi#readme" \
+      org.opencontainers.image.source="https://github.com/psaintelligence/docker-superset-gristapi" \
+      org.opencontainers.image.url="https://github.com/psaintelligence/docker-superset-gristapi" \
+      org.opencontainers.image.documentation="https://github.com/psaintelligence/docker-superset-gristapi#readme" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${COMMIT_REF}" \
       org.opencontainers.image.revision="${COMMIT_HASH}" \

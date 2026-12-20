@@ -9,7 +9,7 @@ if [[ -n "${TEST_IMAGE:-}" ]]; then
   IMAGE="${TEST_IMAGE}"
   BUILD=false
 else
-  IMAGE="${IMAGE:-superset-shillelagh-gristapi:test}"
+  IMAGE="${IMAGE:-superset-gristapi:test}"
   BUILD=true
 fi
 
@@ -21,7 +21,7 @@ for arg in "$@"; do
     -h|--help)
       printf 'Usage: %s [--no-build]\n' "$0"
       printf '  TEST_IMAGE=<tag>  Pre-built Docker image tag to test (implies --no-build)\n'
-      printf '  IMAGE=<tag>       Docker image tag to build/test (default: superset-shillelagh-gristapi:test)\n'
+      printf '  IMAGE=<tag>       Docker image tag to build/test (default: superset-gristapi:test)\n'
       exit 0
       ;;
     *)
@@ -82,7 +82,7 @@ printf 'Running container tests against %s...\n' "${IMAGE}"
 # 1. OCI labels
 assert_eq "OCI label title" \
   "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.title"}}' "${IMAGE}")" \
-  "Docker Superset Shillelagh GristAPI"
+  "Docker Superset GristAPI"
 assert_eq "OCI label vendor" \
   "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.vendor"}}' "${IMAGE}")" \
   "PSA Intelligence"
@@ -91,7 +91,7 @@ assert_eq "OCI label licenses" \
   "Apache-2.0"
 assert_eq "OCI label source" \
   "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.source"}}' "${IMAGE}")" \
-  "https://github.com/psaintelligence/docker-superset-shillelagh-gristapi"
+  "https://github.com/psaintelligence/docker-superset-gristapi"
 
 # 2. Non-root runtime user
 user_name="$(docker run --rm --entrypoint whoami "${IMAGE}")"
