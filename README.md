@@ -54,6 +54,8 @@ Then open <http://localhost:8088/login/> and change the initial password.
 
 ### Docker Compose
 
+See [`examples/docker-compose.yml`](examples/docker-compose.yml):
+
 ```yaml
 services:
   superset:

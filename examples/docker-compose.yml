@@ -1,0 +1,13 @@
+services:
+  superset:
+    image: ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest  # or psaintelligence/superset-shillelagh-gristapi:latest
+    ports:
+      - "8088:8088"
+    environment:
+      SUPERSET_SECRET_KEY: "${SUPERSET_SECRET_KEY:?generate with openssl rand -base64 42}"
+    volumes:
+      - superset_home:/app/superset_home
+    restart: unless-stopped
+
+volumes:
+  superset_home:
