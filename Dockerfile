@@ -8,13 +8,12 @@ USER root
 
 COPY requirements.txt /tmp/requirements.txt
 
-# hadolint ignore=DL3008,DL3013
+# hadolint ignore=DL3008
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && \
     export DEBIAN_FRONTEND=noninteractive && \
     apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
-    uv pip install --no-cache pip && \
     uv pip install --no-cache -r /tmp/requirements.txt && \
     rm -f /tmp/requirements.txt && \
     apt-get autoremove -y && \
@@ -30,7 +29,7 @@ ARG COMMIT_HASH="unknown"
 ARG BUILD_DATE="unknown"
 
 LABEL org.opencontainers.image.title="Docker Superset Shillelagh GristAPI" \
-      org.opencontainers.image.description="Apache Superset extended with Shillelagh and shillelagh-gristapi to query Grist documents as SQL tables" \
+      org.opencontainers.image.description="Apache Superset extended with shillelagh-gristapi to query Grist documents as SQL tables" \
       org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.ai>" \
       org.opencontainers.image.vendor="PSA Intelligence" \
       org.opencontainers.image.source="https://github.com/psaintelligence/docker-superset-shillelagh-gristapi" \

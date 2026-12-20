@@ -5,14 +5,14 @@
 
 Maintained by **[PSA Intelligence](https://github.com/psaintelligence)**.
 
-A Docker image extending [**Apache Superset**](https://github.com/apache/superset) with [**Shillelagh**](https://github.com/betodealmeida/shillelagh) and [**shillelagh-gristapi**](https://github.com/qleroy/shillelagh-gristapi) so Superset can query [**Grist**](https://github.com/gristlabs/grist-core) documents over the Grist REST API as SQL tables.
+A Docker image extending [**Apache Superset**](https://github.com/apache/superset) with [**shillelagh-gristapi**](https://github.com/qleroy/shillelagh-gristapi) (using the [**Shillelagh**](https://github.com/betodealmeida/shillelagh) version already bundled with Superset) so Superset can query [**Grist**](https://github.com/gristlabs/grist-core) documents over the Grist REST API as SQL tables.
 
 ## Features
 
 - **Unmodified Apache Superset** — extends the digest-pinned `apache/superset` image and preserves its non-root `superset` user, CLI commands, and upstream entrypoint.
-- **Shillelagh `[all]`** — provides the DBAPI 2.0 interface and SQLAlchemy dialect for querying APIs and external data sources as SQL tables.
-- **Grist API adapter (`shillelagh-gristapi`)** — enables SQL queries directly against Grist documents via the Grist REST API.
-- **Automated dependency tracking** — base image digest and `requirements.txt` Python pins are tracked via Dependabot.
+- **Uses Superset's bundled `shillelagh`** — does not pin or reinstall `shillelagh` separately, avoiding version drift and redundant uninstall/reinstall cycles with upstream Superset.
+- **Grist API adapter (`shillelagh-gristapi`)** — adds only the Grist REST API adapter so Superset can run SQL queries directly against Grist documents.
+- **Automated dependency tracking** — base image digest and `requirements.txt` Python pin (`shillelagh-gristapi`) are tracked via Dependabot.
 
 ## Quick Start
 
@@ -101,7 +101,7 @@ cosign verify ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest \
 
 ## Building from Source & Local Testing
 
-Python package versions are pinned in [`requirements.txt`](requirements.txt) and the base image digest is pinned directly in [`Dockerfile`](Dockerfile).
+Only `shillelagh-gristapi` is pinned in [`requirements.txt`](requirements.txt) — `shillelagh` itself is inherited directly from the digest-pinned `apache/superset` base image in [`Dockerfile`](Dockerfile).
 
 | Build `ARG` | Default | Description |
 | --- | --- | --- |
