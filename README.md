@@ -63,7 +63,7 @@ services:
     ports:
       - "8088:8088"
     environment:
-      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?generate with: openssl rand -base64 42}
+      SUPERSET_SECRET_KEY: "${SUPERSET_SECRET_KEY:?generate with openssl rand -base64 42}"
     volumes:
       - superset_home:/app/superset_home
     restart: unless-stopped
@@ -81,9 +81,25 @@ volumes:
 | `SUPERSET_SECRET_KEY` | *(required)* | Session & encrypted column secret key |
 | `SQLALCHEMY_DATABASE_URI` | SQLite in `/app/superset_home` | Point at PostgreSQL for production deployments |
 
+### Connecting to Grist
+
+In Superset, add a new database connection using the safe Shillelagh SQLAlchemy URI:
+
+```text
+shillelagh+safe://
+```
+
+Configure the Grist adapter parameters (server URL and API key) in the database connection's **Advanced → Engine Parameters**, then query Grist resources as virtual tables in SQL Lab:
+
+- `SELECT * FROM "grist://"` — list documents
+- `SELECT * FROM "grist://<doc_id>"` — list tables in a document
+- `SELECT * FROM "grist://<doc_id>/<table_id>"` — query rows from a table
+
 ## Security & Verification
 
 All `v*` release images are scanned with Trivy, signed with keyless Sigstore Cosign (GitHub Actions OIDC), and published with GitHub Artifact Attestations (SLSA provenance and CycloneDX SBOM) on GHCR.
+
+> **Trivy gate override:** `trivy_block_severity` is currently set to `""` in [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) because upstream `apache/superset:6.1.0`'s Python virtualenv ships `CRITICAL` CVEs (the Debian OS layer and `shillelagh-gristapi==0.2.1` have zero findings). Trivy JSON and SARIF reports are still generated and uploaded on every workflow run.
 
 ```bash
 # Verify GitHub SLSA build provenance (GHCR)

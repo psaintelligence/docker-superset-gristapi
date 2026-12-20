@@ -17,7 +17,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     uv pip install --no-cache -r /tmp/requirements.txt && \
     rm -f /tmp/requirements.txt && \
     apt-get autoremove -y && \
-    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+    rm -rf /var/lib/apt/lists/*
 
 # Upstream apache/superset defines the non-root "superset" user
 # hadolint ignore=DL3066

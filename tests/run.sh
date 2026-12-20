@@ -106,5 +106,13 @@ assert_contains "shillelagh and shillelagh_gristapi import cleanly" "${adapter_c
 superset_ver="$(docker run --rm --entrypoint superset "${IMAGE}" --version 2>&1)"
 assert_contains "superset CLI responds to --version" "${superset_ver,,}" "flask"
 
+# 5. Inherited HEALTHCHECK metadata is present
+hc="$(docker inspect --format '{{if .Config.Healthcheck}}{{.Config.Healthcheck.Test}}{{else}}none{{end}}' "${IMAGE}")"
+if [[ "${hc}" != "none" ]]; then
+  pass "HEALTHCHECK is configured"
+else
+  fail "HEALTHCHECK is configured" "expected Healthcheck to be set"
+fi
+
 printf '\nContainer tests: %d passed, %d failed\n' "${PASSED}" "${FAILED}"
 [[ "${FAILED}" -eq 0 ]]
