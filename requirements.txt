@@ -1,0 +1,2 @@
+shillelagh[all]==1.4.3
+shillelagh-gristapi==0.2.1

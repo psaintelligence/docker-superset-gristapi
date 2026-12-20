@@ -1,162 +1,124 @@
-# docker-superset-shillelagh-gristapi
+# Docker Superset Shillelagh GristAPI
 
-A Docker image based on [**Apache Superset**](https://github.com/apache/superset)
-that bundles [**Shillelagh**](https://github.com/betodealmeida/shillelagh) and the
-[**shillelagh-gristapi**](https://github.com/qleroy/shillelagh-gristapi) adapter,
-so Superset can query [**Grist**](https://github.com/gristlabs/grist-core) documents
-over the Grist REST API as if they were SQL tables.
+[![Container Build & Publish](https://github.com/psaintelligence/docker-superset-shillelagh-gristapi/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/psaintelligence/docker-superset-shillelagh-gristapi/actions/workflows/docker-publish.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://github.com/psaintelligence/docker-superset-shillelagh-gristapi/blob/main/LICENSE)
 
 Maintained by **[PSA Intelligence](https://github.com/psaintelligence)**.
 
+A Docker image extending [**Apache Superset**](https://github.com/apache/superset) with [**Shillelagh**](https://github.com/betodealmeida/shillelagh) and [**shillelagh-gristapi**](https://github.com/qleroy/shillelagh-gristapi) so Superset can query [**Grist**](https://github.com/gristlabs/grist-core) documents over the Grist REST API as SQL tables.
+
 ## Features
 
-This image extends the official `apache/superset` image without forking it - it
-installs two Python packages on top and otherwise leaves the upstream entrypoint,
-configuration, and behavior intact.
+- **Unmodified Apache Superset** — extends the digest-pinned `apache/superset` image and preserves its non-root `superset` user, CLI commands, and upstream entrypoint.
+- **Shillelagh `[all]`** — provides the DBAPI 2.0 interface and SQLAlchemy dialect for querying APIs and external data sources as SQL tables.
+- **Grist API adapter (`shillelagh-gristapi`)** — enables SQL queries directly against Grist documents via the Grist REST API.
+- **Automated dependency tracking** — base image digest and `requirements.txt` Python pins are tracked via Dependabot.
 
-- **Superset, unmodified** - built directly from `apache/superset`; all upstream 
-  features, CLI commands, and config options work as-is.
-- **Shillelagh `[all]`** - providing the DBAPI 2.0 interface and SQLAlchemy dialect 
-  that lets Superset treat external data sources (APIs, CSVs, Google Sheets, ...) as 
-  queryable tables.
-- **Grist API adapter** - a Grist API backend with Shillelagh so Superset can run 
-  SQL against Grist documents.  This is the main enabling component that makes the 
-  whole Grist-to-Superset connectivity possible.
-- **Pinned upstream versions** - each image tag is built from specific pinned
-  versions of `apache/superset`, `shillelagh`, and `shillelagh-gristapi` for
-  reproducibility. See the build arguments below.
+## Quick Start
 
-## Quick start
+**GitHub Container Registry (Primary):** `ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest`
+**Docker Hub (Secondary Mirror):** `psaintelligence/superset-shillelagh-gristapi:latest`
 
-Images are published to both Docker Hub and the GitHub Container Registry (GHCR).
-Pick whichever registry you prefer - the image content is identical.
+| Registry | Package Page | Pull Command |
+| --- | --- | --- |
+| **GitHub Container Registry (Primary)** | https://github.com/psaintelligence/docker-superset-shillelagh-gristapi/pkgs/container/superset-shillelagh-gristapi | `docker pull ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest` |
+| **Docker Hub (Secondary)** | https://hub.docker.com/r/psaintelligence/superset-shillelagh-gristapi | `docker pull psaintelligence/superset-shillelagh-gristapi:latest` |
 
-> **SECRET_KEY is required.** Superset refuses to start with the default
-> `SECRET_KEY` and will crash-loop with `Refusing to start due to insecure
-> SECRET_KEY`. Generate a strong random value and pass it via the
-> `SUPERSET_SECRET_KEY` environment variable - see
-> [Configuring Superset](https://superset.apache.org/docs/configuration/configuring-superset#specifying-a-secret_key).
->
-> ```bash
-> openssl rand -base64 42
-> ```
+> **`SUPERSET_SECRET_KEY` is required.** Generate a strong stable key once (`openssl rand -base64 42`) and store it in your secret manager — Superset refuses to start with the default key.
 
 ```bash
-# Docker Hub
-docker pull psaintelligence/superset-shillelagh-gristapi:latest
-
-# GHCR
-docker pull ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest
-
-# Run on http://localhost:8088/
 docker run -d \
   --name superset \
   -p 8088:8088 \
-  -e SUPERSET_SECRET_KEY=$(openssl rand -base64 42) \
+  -e "SUPERSET_SECRET_KEY=$(openssl rand -base64 42)" \
   --restart unless-stopped \
-  psaintelligence/superset-shillelagh-gristapi:latest
+  ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest
 ```
 
-Open <http://localhost:8088/> in your browser once the bootstrap below completes.
-See the [Superset installation docs](https://superset.apache.org/docs/installation/installing-superset-from-scratch/)
-for full setup details.
+### Initialize the Metadata Database
 
-> For anything beyond a throwaway test, pass a stable `SUPERSET_SECRET_KEY`
-> (generated once, stored in a secret manager) rather than regenerating it on
-> every `docker run`: session cookies and encrypted columns are tied to it, so
-> changing the key logs everyone out and renders previously encrypted data
-> unreadable.
-
-### Initialize the metadata database
-
-A freshly started container ships with an empty metadata DB. Until you run the
-migrations, every page that touches the `logs` table (e.g. the welcome screen)
-errors out with `sqlite3.OperationalError: no such table: logs`. Run the
-standard Superset bootstrap commands against the running container once:
+Run the standard Superset bootstrap once against a fresh container:
 
 ```bash
-# 1. Apply DB migrations (creates the logs table and everything else)
 docker exec -it superset superset db upgrade
-
-# 2. Create an admin user (interactive prompt)
 docker exec -it superset superset fab create-admin \
   --username admin \
   --firstname Superset \
   --lastname Admin \
   --email admin@superset.io \
   --password admin
-
-# 3. Create default roles and permissions
 docker exec -it superset superset init
 ```
 
-After step 3, log in at <http://localhost:8088/login/> with `admin` / `admin`
-and change the password.
+Then open <http://localhost:8088/login/> and change the initial password.
 
 ### Docker Compose
 
 ```yaml
 services:
   superset:
-    image: ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest  # or psaintelligence/superset-shillelagh-gristapi:latest
+    image: ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest
     ports:
       - "8088:8088"
     environment:
-      # Generate once: openssl rand -base64 42
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?generate with: openssl rand -base64 42}
+    volumes:
+      - superset_home:/app/superset_home
     restart: unless-stopped
+
+volumes:
+  superset_home:
 ```
+
+## Configuration
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Port | `8088` | Apache Superset web UI port |
+| Runtime User | `superset` | Non-root user inherited from `apache/superset` |
+| `SUPERSET_SECRET_KEY` | *(required)* | Session & encrypted column secret key |
+| `SQLALCHEMY_DATABASE_URI` | SQLite in `/app/superset_home` | Point at PostgreSQL for production deployments |
+
+## Security & Verification
+
+All `v*` release images are scanned with Trivy, signed with keyless Sigstore Cosign (GitHub Actions OIDC), and published with GitHub Artifact Attestations (SLSA provenance and CycloneDX SBOM) on GHCR.
 
 ```bash
-docker compose up -d
+# Verify GitHub SLSA build provenance (GHCR)
+gh attestation verify oci://ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest \
+  --owner psaintelligence
 
-# Bootstrap the metadata DB (see steps 1-3 above)
-docker compose exec superset superset db upgrade
-docker compose exec superset superset fab create-admin \
-  --username admin --firstname Superset --lastname Admin \
-  --email admin@superset.io --password admin
-docker compose exec superset superset init
+# Verify GitHub CycloneDX SBOM attestation (GHCR)
+gh attestation verify oci://ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest \
+  --owner psaintelligence \
+  --predicate-type https://cyclonedx.org/bom
+
+# Verify Sigstore Cosign keyless signature (GHCR or Docker Hub)
+cosign verify ghcr.io/psaintelligence/superset-shillelagh-gristapi:latest \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp '^https://github\.com/psaintelligence/github-workflows-public/\.github/workflows/container-publish\.yml@'
 ```
 
-> The default metadata DB is a SQLite file inside the container's writable
-> layer and is lost when the container is removed. For any non-throwaway
-> deployment mount a persistent volume (e.g. `-v superset_home:/app/superset_home`)
-> or point `SQLALCHEMY_DATABASE_URI` at an external Postgres - see the
-> [Superset config docs](https://superset.apache.org/docs/configuration/configuring-superset).
+## Building from Source & Local Testing
 
+Python package versions are pinned in [`requirements.txt`](requirements.txt) and the base image digest is pinned directly in [`Dockerfile`](Dockerfile).
 
-## Container Repos
-- Docker Hub - <https://hub.docker.com/r/psaintelligence/superset-shillelagh-gristapi>
-- GHCR - <https://github.com/psaintelligence/docker-superset-shillelagh-gristapi/pkgs/container/superset-shillelagh-gristapi>
-
-## Building from source
-
-The `Dockerfile` extends `apache/superset` and installs `shillelagh[all]` and
-`shillelagh-gristapi` via `uv pip`. All upstream versions are parameterized as
-build arguments so they can be overridden at build time.
+| Build `ARG` | Default | Description |
+| --- | --- | --- |
+| `COMMIT_REF` | `unknown` | OCI `org.opencontainers.image.version` label |
+| `COMMIT_HASH` | `unknown` | OCI `org.opencontainers.image.revision` label |
+| `BUILD_DATE` | `unknown` | OCI `org.opencontainers.image.created` label |
 
 ```bash
-git clone https://github.com/psaintelligence/docker-superset-shillelagh-gristapi.git
-cd docker-superset-shillelagh-gristapi
+docker build -t ghcr.io/psaintelligence/superset-shillelagh-gristapi:local .
 
-# Build with the default pinned versions
-docker build -t superset-shillelagh-gristapi:local .
-
-# Build against different upstream versions
-docker build -t superset-shillelagh-gristapi:local \
-  --build-arg apache_superset_tag=6.1.0 \
-  --build-arg shillelagh_tag=1.4.3 \
-  --build-arg shillelagh_gristapi_tag=0.2.1 .
-
-docker run --rm -p 8088:8088 superset-shillelagh-gristapi:local
+# Run container smoke tests
+./tests/run.sh
 ```
 
-## Credits
+## Credits & License
 
-- **Upstream project** - [`apache/superset`](https://github.com/apache/superset)
-- **Shillelagh** - [`betodealmeida/shillelagh`](https://github.com/betodealmeida/shillelagh)
-- **Grist API adapter** - [`qleroy/shillelagh-gristapi`](https://github.com/qleroy/shillelagh-gristapi)
-
-## License
-
-Apache License 2.0 - see [`LICENSE`](./LICENSE).
+- **Apache Superset** — [`apache/superset`](https://github.com/apache/superset)
+- **Shillelagh** — [`betodealmeida/shillelagh`](https://github.com/betodealmeida/shillelagh)
+- **Grist API adapter** — [`qleroy/shillelagh-gristapi`](https://github.com/qleroy/shillelagh-gristapi)
+- **License** — Apache License 2.0 — see [LICENSE](LICENSE).
