@@ -30,7 +30,7 @@ ARG BUILD_DATE="unknown"
 
 LABEL org.opencontainers.image.title="Docker Superset Shillelagh GristAPI" \
       org.opencontainers.image.description="Apache Superset extended with shillelagh-gristapi to query Grist documents as SQL tables" \
-      org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.ai>" \
+      org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.com>" \
       org.opencontainers.image.vendor="PSA Intelligence" \
       org.opencontainers.image.source="https://github.com/psaintelligence/docker-superset-shillelagh-gristapi" \
       org.opencontainers.image.url="https://github.com/psaintelligence/docker-superset-shillelagh-gristapi" \
